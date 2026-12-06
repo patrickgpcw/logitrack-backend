@@ -34,11 +34,11 @@ class LogiTrackApplicationTests {
 	Flyway flyway;
 
 	@Test
-	void appliesInitialMigrationToPostgres() {
+	void appliesMigrationsToPostgres() {
 		assertThat(jdbc.queryForObject(
 				"SELECT count(*) FROM information_schema.schemata WHERE schema_name = 'logitrack'",
 				Integer.class)).isEqualTo(1);
-		assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("1");
+		assertThat(flyway.info().current().getVersion().getVersion()).isEqualTo("2");
 		assertThat(flyway.info().pending()).isEmpty();
 		flyway.validate();
 	}

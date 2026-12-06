@@ -4,7 +4,7 @@
 
 O LogiTrack conecta o planejamento de fretes ao acompanhamento da entrega: o operador identifica atrasos, consulta a posição da frota e trata incidentes em um único painel Angular. Uma integração SOAP representa a transportadora legada, aproximando o projeto dos desafios de evolução e integração de sistemas corporativos.
 
-> Status: T01 concluída — fundação executável com Spring Boot, PostgreSQL e Angular. As funcionalidades de fretes, autenticação, SOAP e rastreamento descritas abaixo continuam planejadas.
+> Status: T02 concluída — API de veículos, motoristas e fretes com regras de status, filtros, paginação e proteção contra uso simultâneo de veículos. Angular mantém a tela inicial da T01. Autenticação, SOAP e rastreamento continuam planejados.
 
 ## Por que este projeto
 
@@ -64,7 +64,10 @@ O [plano de desenvolvimento](docs/PLANO.md) define a ordem, as entregas e os cri
 
 - [x] T00 — Escopo, alinhamento à vaga e documentação.
 - [x] T01 — Fundação e ambiente local.
-- [ ] T02–T07 — MVP: domínio, segurança, SOAP, Angular, acompanhamento e demonstração.
+- [x] T02 — Domínio de fretes e API REST.
+- [ ] T03–T07 — MVP: segurança, SOAP, Angular, acompanhamento e demonstração.
+
+A [documentação da T02](docs/T02-API.md) inclui endpoints, regras e um roteiro com `curl` para cadastrar veículo, motorista e frete e iniciar uma viagem. O [contrato OpenAPI](docs/openapi.yaml) descreve as entradas, a paginação e os erros.
 - [ ] T08–T10 — Evolução: streaming, mensageria, cache e extração de serviços.
 
 ## Repositórios e execução
@@ -110,13 +113,13 @@ Portas padrão: Angular `4200`, API `8080`, PostgreSQL `5433`. Se alterar a port
 
 Para encerrar, use `Ctrl+C` nos terminais e `docker compose stop` para o banco. O volume preserva os dados. Alterar usuário, banco ou senha em `.env` não reconfigura automaticamente um volume PostgreSQL já inicializado.
 
-## Verificação da fundação
+## Verificação do backend
 
 ```sh
 ./mvnw verify
 ```
 
-Requer Docker ativo. Os dois testes iniciam PostgreSQL isolado via Testcontainers, verificam migração e schema, e consultam a saúde via HTTP. O banco local do Compose não é usado pelos testes.
+Requer Docker ativo. A suíte da T02 passou com 25 testes: 16 cenários de transição de status, 7 testes de API e 2 de migrações e saúde. Os testes de integração iniciam PostgreSQL isolado via Testcontainers e verificam também disputas concorrentes pelo veículo e pelo mesmo frete. O banco local do Compose não é usado pelos testes.
 
 No frontend, `npm run build` compila a aplicação e `npm run format:check` verifica a formatação. O [registro da T01](docs/T01-VALIDACAO.md) descreve os resultados observados e as limitações.
 

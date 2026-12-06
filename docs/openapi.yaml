@@ -1,43 +1,645 @@
-openapi: 3.1.0
-info:
-  title: LogiTrack API
-  version: 0.1.0
-  description: Contrato inicial da T01. Os endpoints de negócio serão definidos na T02.
-servers:
-  - url: http://localhost:8080
-paths:
-  /api/health:
-    get:
-      operationId: getHealth
-      summary: Verifica a disponibilidade da aplicação e do banco
-      responses:
-        '200':
-          description: Aplicação e dependências disponíveis
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Health'
-              example:
-                status: UP
-        '503':
-          description: Aplicação ou alguma dependência indisponível
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/Health'
-              example:
-                status: DOWN
-components:
-  schemas:
-    Health:
-      type: object
-      required: [status]
-      properties:
-        status:
-          type: string
-          enum: [UP, DOWN, OUT_OF_SERVICE, UNKNOWN]
-        groups:
-          type: array
-          description: Grupos de saúde habilitados pelo Spring Boot
-          items:
-            type: string
+"openapi": "3.1.0"
+"info":
+  "title": "LogiTrack API"
+  "version": "0.2.0"
+  "description": "T02: cadastro e consulta de veículos, motoristas e fretes. Valores em BRL; instantes em UTC. API local sem autenticação nesta etapa; segurança será implementada na T03."
+"servers":
+  -
+    "url": "http://localhost:8080"
+"paths":
+  "/api/health":
+    "get":
+      "operationId": "getHealth"
+      "summary": "Disponibilidade da aplicação e do banco"
+      "responses":
+        "200":
+          "description": "Disponível"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Health"
+        "503":
+          "description": "Dependência indisponível"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Health"
+  "/api/veiculos":
+    "post":
+      "operationId": "criarVeiculo"
+      "summary": "Cadastrar veiculo"
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/CriarVeiculo"
+      "responses":
+        "201":
+          "description": "Criado"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Veiculo"
+          "headers":
+            "Location":
+              "description": "URL relativa do recurso criado"
+              "schema":
+                "type": "string"
+                "format": "uri-reference"
+        "400":
+          "$ref": "#/components/responses/Erro400"
+        "409":
+          "$ref": "#/components/responses/Erro409"
+    "get":
+      "operationId": "listarVeiculos"
+      "summary": "Listar veiculos"
+      "description": "Paginação inicia em zero. Fretes: criadoEm DESC e id DESC; veículos: placa e id; motoristas: nome e id. Filtros são combinados com AND. Página além do total retorna content vazio."
+      "parameters":
+        -
+          "name": "page"
+          "in": "query"
+          "schema":
+            "type": "integer"
+            "minimum": 0
+            "default": 0
+        -
+          "name": "size"
+          "in": "query"
+          "schema":
+            "type": "integer"
+            "minimum": 1
+            "maximum": 100
+            "default": 20
+      "responses":
+        "200":
+          "description": "Página de resultados"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/PaginaVeiculo"
+        "400":
+          "$ref": "#/components/responses/Erro400"
+  "/api/veiculos/{id}":
+    "get":
+      "operationId": "consultarVeiculo"
+      "summary": "Consultar veiculo"
+      "parameters":
+        -
+          "name": "id"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+            "format": "uuid"
+      "responses":
+        "200":
+          "description": "Recurso encontrado"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Veiculo"
+        "400":
+          "$ref": "#/components/responses/Erro400"
+        "404":
+          "$ref": "#/components/responses/Erro404"
+  "/api/motoristas":
+    "post":
+      "operationId": "criarMotorista"
+      "summary": "Cadastrar motorista"
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/CriarMotorista"
+      "responses":
+        "201":
+          "description": "Criado"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Motorista"
+          "headers":
+            "Location":
+              "description": "URL relativa do recurso criado"
+              "schema":
+                "type": "string"
+                "format": "uri-reference"
+        "400":
+          "$ref": "#/components/responses/Erro400"
+        "409":
+          "$ref": "#/components/responses/Erro409"
+    "get":
+      "operationId": "listarMotoristas"
+      "summary": "Listar motoristas"
+      "description": "Paginação inicia em zero. Fretes: criadoEm DESC e id DESC; veículos: placa e id; motoristas: nome e id. Filtros são combinados com AND. Página além do total retorna content vazio."
+      "parameters":
+        -
+          "name": "page"
+          "in": "query"
+          "schema":
+            "type": "integer"
+            "minimum": 0
+            "default": 0
+        -
+          "name": "size"
+          "in": "query"
+          "schema":
+            "type": "integer"
+            "minimum": 1
+            "maximum": 100
+            "default": 20
+      "responses":
+        "200":
+          "description": "Página de resultados"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/PaginaMotorista"
+        "400":
+          "$ref": "#/components/responses/Erro400"
+  "/api/motoristas/{id}":
+    "get":
+      "operationId": "consultarMotorista"
+      "summary": "Consultar motorista"
+      "parameters":
+        -
+          "name": "id"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+            "format": "uuid"
+      "responses":
+        "200":
+          "description": "Recurso encontrado"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Motorista"
+        "400":
+          "$ref": "#/components/responses/Erro400"
+        "404":
+          "$ref": "#/components/responses/Erro404"
+  "/api/fretes":
+    "post":
+      "operationId": "criarFrete"
+      "summary": "Cadastrar frete"
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/CriarFrete"
+      "responses":
+        "201":
+          "description": "Criado"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Frete"
+          "headers":
+            "Location":
+              "description": "URL relativa do recurso criado"
+              "schema":
+                "type": "string"
+                "format": "uri-reference"
+        "400":
+          "$ref": "#/components/responses/Erro400"
+        "409":
+          "$ref": "#/components/responses/Erro409"
+        "404":
+          "$ref": "#/components/responses/Erro404"
+    "get":
+      "operationId": "listarFretes"
+      "summary": "Listar fretes"
+      "description": "Paginação inicia em zero. Fretes: criadoEm DESC e id DESC; veículos: placa e id; motoristas: nome e id. Filtros são combinados com AND. Página além do total retorna content vazio."
+      "parameters":
+        -
+          "name": "page"
+          "in": "query"
+          "schema":
+            "type": "integer"
+            "minimum": 0
+            "default": 0
+        -
+          "name": "size"
+          "in": "query"
+          "schema":
+            "type": "integer"
+            "minimum": 1
+            "maximum": 100
+            "default": 20
+        -
+          "name": "status"
+          "in": "query"
+          "schema":
+            "type": "string"
+            "enum":
+              - "PLANEJADO"
+              - "EM_TRANSITO"
+              - "ENTREGUE"
+              - "CANCELADO"
+        -
+          "name": "tipoCarga"
+          "in": "query"
+          "schema":
+            "type": "string"
+            "enum":
+              - "GERAL"
+              - "REFRIGERADA"
+              - "CONGELADA"
+        -
+          "name": "veiculoId"
+          "in": "query"
+          "schema":
+            "type": "string"
+            "format": "uuid"
+        -
+          "name": "motoristaId"
+          "in": "query"
+          "schema":
+            "type": "string"
+            "format": "uuid"
+      "responses":
+        "200":
+          "description": "Página de resultados"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/PaginaFrete"
+        "400":
+          "$ref": "#/components/responses/Erro400"
+  "/api/fretes/{id}":
+    "get":
+      "operationId": "consultarFrete"
+      "summary": "Consultar frete"
+      "parameters":
+        -
+          "name": "id"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+            "format": "uuid"
+      "responses":
+        "200":
+          "description": "Recurso encontrado"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Frete"
+        "400":
+          "$ref": "#/components/responses/Erro400"
+        "404":
+          "$ref": "#/components/responses/Erro404"
+  "/api/fretes/{id}/status":
+    "patch":
+      "operationId": "alterarStatusFrete"
+      "summary": "Alterar status de um frete"
+      "description": "PLANEJADO → EM_TRANSITO ou CANCELADO; EM_TRANSITO → ENTREGUE. Repetir o estado atual retorna 409. Apenas um frete EM_TRANSITO por veículo, inclusive com concorrência."
+      "parameters":
+        -
+          "name": "id"
+          "in": "path"
+          "required": true
+          "schema":
+            "type": "string"
+            "format": "uuid"
+      "requestBody":
+        "required": true
+        "content":
+          "application/json":
+            "schema":
+              "$ref": "#/components/schemas/AlterarStatus"
+      "responses":
+        "200":
+          "description": "Status atualizado"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/Frete"
+        "400":
+          "$ref": "#/components/responses/Erro400"
+        "404":
+          "$ref": "#/components/responses/Erro404"
+        "409":
+          "$ref": "#/components/responses/Erro409"
+"components":
+  "schemas":
+    "Health":
+      "type": "object"
+      "required":
+        - "status"
+      "properties":
+        "status":
+          "type": "string"
+          "enum":
+            - "UP"
+            - "DOWN"
+            - "OUT_OF_SERVICE"
+            - "UNKNOWN"
+        "groups":
+          "type": "array"
+          "items":
+            "type": "string"
+    "CriarVeiculo":
+      "type": "object"
+      "required":
+        - "placa"
+        - "modelo"
+      "properties":
+        "placa":
+          "type": "string"
+          "pattern": "^[A-Z]{3}[0-9][A-Z0-9][0-9]{2}$"
+          "description": "Placa brasileira sem hífen. Espaços externos são removidos e letras convertidas para maiúsculas."
+        "modelo":
+          "type": "string"
+          "minLength": 1
+          "maxLength": 100
+    "Veiculo":
+      "type": "object"
+      "required":
+        - "id"
+        - "placa"
+        - "modelo"
+      "properties":
+        "id":
+          "type": "string"
+          "format": "uuid"
+        "placa":
+          "type": "string"
+          "pattern": "^[A-Z]{3}[0-9][A-Z0-9][0-9]{2}$"
+          "description": "Placa brasileira sem hífen. Espaços externos são removidos e letras convertidas para maiúsculas."
+        "modelo":
+          "type": "string"
+          "minLength": 1
+          "maxLength": 100
+    "CriarMotorista":
+      "type": "object"
+      "required":
+        - "nome"
+      "properties":
+        "nome":
+          "type": "string"
+          "minLength": 1
+          "maxLength": 120
+    "Motorista":
+      "type": "object"
+      "required":
+        - "id"
+        - "nome"
+      "properties":
+        "id":
+          "type": "string"
+          "format": "uuid"
+        "nome":
+          "type": "string"
+          "minLength": 1
+          "maxLength": 120
+    "CriarFrete":
+      "type": "object"
+      "required":
+        - "veiculoId"
+        - "motoristaId"
+        - "origem"
+        - "destino"
+        - "tipoCarga"
+        - "prazo"
+        - "custoContratado"
+      "properties":
+        "veiculoId":
+          "type": "string"
+          "format": "uuid"
+        "motoristaId":
+          "type": "string"
+          "format": "uuid"
+        "origem":
+          "type": "string"
+          "minLength": 1
+          "maxLength": 200
+        "destino":
+          "type": "string"
+          "minLength": 1
+          "maxLength": 200
+        "tipoCarga":
+          "type": "string"
+          "enum":
+            - "GERAL"
+            - "REFRIGERADA"
+            - "CONGELADA"
+        "prazo":
+          "type": "string"
+          "format": "date-time"
+          "description": "Data com offset; resposta normalizada para UTC. Prazos passados são permitidos para cadastro histórico."
+        "custoContratado":
+          "type": "number"
+          "minimum": 0
+          "maximum": 999999999999.99
+          "multipleOf": 0.01
+          "description": "Valor em BRL, até 12 dígitos inteiros e 2 decimais."
+    "Frete":
+      "type": "object"
+      "required":
+        - "id"
+        - "veiculoId"
+        - "motoristaId"
+        - "origem"
+        - "destino"
+        - "tipoCarga"
+        - "prazo"
+        - "custoContratado"
+        - "status"
+        - "criadoEm"
+      "properties":
+        "id":
+          "type": "string"
+          "format": "uuid"
+        "veiculoId":
+          "type": "string"
+          "format": "uuid"
+        "motoristaId":
+          "type": "string"
+          "format": "uuid"
+        "origem":
+          "type": "string"
+          "minLength": 1
+          "maxLength": 200
+        "destino":
+          "type": "string"
+          "minLength": 1
+          "maxLength": 200
+        "tipoCarga":
+          "type": "string"
+          "enum":
+            - "GERAL"
+            - "REFRIGERADA"
+            - "CONGELADA"
+        "prazo":
+          "type": "string"
+          "format": "date-time"
+          "description": "Data com offset; resposta normalizada para UTC. Prazos passados são permitidos para cadastro histórico."
+        "custoContratado":
+          "type": "number"
+          "minimum": 0
+          "maximum": 999999999999.99
+          "multipleOf": 0.01
+          "description": "Valor em BRL, até 12 dígitos inteiros e 2 decimais."
+        "status":
+          "type": "string"
+          "enum":
+            - "PLANEJADO"
+            - "EM_TRANSITO"
+            - "ENTREGUE"
+            - "CANCELADO"
+        "criadoEm":
+          "type": "string"
+          "format": "date-time"
+    "AlterarStatus":
+      "type": "object"
+      "required":
+        - "status"
+      "properties":
+        "status":
+          "type": "string"
+          "enum":
+            - "PLANEJADO"
+            - "EM_TRANSITO"
+            - "ENTREGUE"
+            - "CANCELADO"
+    "Problem":
+      "type": "object"
+      "required":
+        - "type"
+        - "title"
+        - "status"
+        - "detail"
+      "properties":
+        "type":
+          "type": "string"
+          "format": "uri"
+        "title":
+          "type": "string"
+        "status":
+          "type": "integer"
+        "detail":
+          "type": "string"
+        "instance":
+          "type": "string"
+          "format": "uri-reference"
+        "errors":
+          "type": "array"
+          "items":
+            "type": "object"
+            "required":
+              - "field"
+              - "message"
+            "properties":
+              "field":
+                "type": "string"
+              "message":
+                "type": "string"
+    "PaginaVeiculo":
+      "type": "object"
+      "required":
+        - "content"
+        - "page"
+        - "size"
+        - "totalElements"
+        - "totalPages"
+      "properties":
+        "content":
+          "type": "array"
+          "items":
+            "$ref": "#/components/schemas/Veiculo"
+        "page":
+          "type": "integer"
+          "minimum": 0
+        "size":
+          "type": "integer"
+          "minimum": 1
+          "maximum": 100
+        "totalElements":
+          "type": "integer"
+          "format": "int64"
+          "minimum": 0
+        "totalPages":
+          "type": "integer"
+          "format": "int64"
+          "minimum": 0
+    "PaginaMotorista":
+      "type": "object"
+      "required":
+        - "content"
+        - "page"
+        - "size"
+        - "totalElements"
+        - "totalPages"
+      "properties":
+        "content":
+          "type": "array"
+          "items":
+            "$ref": "#/components/schemas/Motorista"
+        "page":
+          "type": "integer"
+          "minimum": 0
+        "size":
+          "type": "integer"
+          "minimum": 1
+          "maximum": 100
+        "totalElements":
+          "type": "integer"
+          "format": "int64"
+          "minimum": 0
+        "totalPages":
+          "type": "integer"
+          "format": "int64"
+          "minimum": 0
+    "PaginaFrete":
+      "type": "object"
+      "required":
+        - "content"
+        - "page"
+        - "size"
+        - "totalElements"
+        - "totalPages"
+      "properties":
+        "content":
+          "type": "array"
+          "items":
+            "$ref": "#/components/schemas/Frete"
+        "page":
+          "type": "integer"
+          "minimum": 0
+        "size":
+          "type": "integer"
+          "minimum": 1
+          "maximum": 100
+        "totalElements":
+          "type": "integer"
+          "format": "int64"
+          "minimum": 0
+        "totalPages":
+          "type": "integer"
+          "format": "int64"
+          "minimum": 0
+  "responses":
+    "Erro400":
+      "description": "Corpo ou parâmetro inválido"
+      "content":
+        "application/problem+json":
+          "schema":
+            "$ref": "#/components/schemas/Problem"
+    "Erro404":
+      "description": "Recurso ou referência não encontrado"
+      "content":
+        "application/problem+json":
+          "schema":
+            "$ref": "#/components/schemas/Problem"
+    "Erro409":
+      "description": "Transição inválida, placa duplicada ou veículo em uso"
+      "content":
+        "application/problem+json":
+          "schema":
+            "$ref": "#/components/schemas/Problem"
