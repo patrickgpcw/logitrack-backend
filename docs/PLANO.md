@@ -4,7 +4,7 @@
 
 Entregar primeiro uma demonstração pequena alinhada à vaga Java + Angular Sênior. Cada identificador abaixo corresponde a uma tarefa independente, executada e validada antes da próxima. A implementação da T01 foi autorizada após a entrega do planejamento.
 
-Convenção proposta: branches por tarefa, commits focados e PR com problema, mudança e validação. Não marcar tarefas como concluídas sem conferir os critérios de aceite. T00, T01 e T02 estão concluídas; T03 é a próxima tarefa. Git e remotos estão configurados. A implementação da T02 está na branch `feat/t02-fretes`.
+Convenção proposta: branches por tarefa, commits focados e PR com problema, mudança e validação. Não marcar tarefas como concluídas sem conferir os critérios de aceite. T00 a T03 estão concluídas; T04 é a próxima tarefa. Git e remotos estão configurados. A T02 foi integrada na main; a T03 está na branch `feat/t03-seguranca`.
 
 ## Regras iniciais a implementar
 
@@ -41,6 +41,8 @@ Depende de T01. Implementar veículo, motorista, frete, transições e restriç�
 Aceite: cadastrar e listar fretes funciona com PostgreSQL; transições inválidas e uso simultâneo do veículo são recusados; testes cobrem regras e persistência, incluindo concorrência na alocação.
 
 ### T03 — Segurança e acesso por recurso
+
+Status: concluída em 06/12/2026. Fluxo e validação em [T03-SEGURANCA.md](T03-SEGURANCA.md).
 
 Depende de T02. Implementar autenticação local com Spring Security e os três perfis; armazenar senhas com hash e prover usuários fictícios de demonstração. Documentar sessão, expiração e configuração de CORS/CSRF conforme a estratégia escolhida em ADR.
 

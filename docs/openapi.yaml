@@ -1,645 +1,868 @@
-"openapi": "3.1.0"
-"info":
-  "title": "LogiTrack API"
-  "version": "0.2.0"
-  "description": "T02: cadastro e consulta de veículos, motoristas e fretes. Valores em BRL; instantes em UTC. API local sem autenticação nesta etapa; segurança será implementada na T03."
-"servers":
-  -
-    "url": "http://localhost:8080"
-"paths":
+---
+openapi: 3.1.0
+info:
+  title: LogiTrack API
+  version: 0.3.0
+  description: 'T03: autenticação por sessão HTTP, CSRF e autorização por perfil e
+    proprietário. Valores em BRL, datas em UTC. Indicadores para DIRETOR serão implementados
+    na T07.'
+servers:
+- url: http://localhost:8080
+paths:
   "/api/health":
-    "get":
-      "operationId": "getHealth"
-      "summary": "Disponibilidade da aplicação e do banco"
-      "responses":
-        "200":
-          "description": "Disponível"
-          "content":
-            "application/json":
-              "schema":
+    get:
+      operationId: getHealth
+      summary: Disponibilidade da aplicação e do banco
+      responses:
+        '200':
+          description: Disponível
+          content:
+            application/json:
+              schema:
                 "$ref": "#/components/schemas/Health"
-        "503":
-          "description": "Dependência indisponível"
-          "content":
-            "application/json":
-              "schema":
+        '503':
+          description: Dependência indisponível
+          content:
+            application/json:
+              schema:
                 "$ref": "#/components/schemas/Health"
+      security: []
   "/api/veiculos":
-    "post":
-      "operationId": "criarVeiculo"
-      "summary": "Cadastrar veiculo"
-      "requestBody":
-        "required": true
-        "content":
-          "application/json":
-            "schema":
+    post:
+      operationId: criarVeiculo
+      summary: Cadastrar veiculo
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
               "$ref": "#/components/schemas/CriarVeiculo"
-      "responses":
-        "201":
-          "description": "Criado"
-          "content":
-            "application/json":
-              "schema":
+      responses:
+        '201':
+          description: Criado
+          content:
+            application/json:
+              schema:
                 "$ref": "#/components/schemas/Veiculo"
-          "headers":
-            "Location":
-              "description": "URL relativa do recurso criado"
-              "schema":
-                "type": "string"
-                "format": "uri-reference"
-        "400":
+          headers:
+            Location:
+              description: URL relativa do recurso criado
+              schema:
+                type: string
+                format: uri-reference
+        '400':
           "$ref": "#/components/responses/Erro400"
-        "409":
+        '409':
           "$ref": "#/components/responses/Erro409"
-    "get":
-      "operationId": "listarVeiculos"
-      "summary": "Listar veiculos"
-      "description": "Paginação inicia em zero. Fretes: criadoEm DESC e id DESC; veículos: placa e id; motoristas: nome e id. Filtros são combinados com AND. Página além do total retorna content vazio."
-      "parameters":
-        -
-          "name": "page"
-          "in": "query"
-          "schema":
-            "type": "integer"
-            "minimum": 0
-            "default": 0
-        -
-          "name": "size"
-          "in": "query"
-          "schema":
-            "type": "integer"
-            "minimum": 1
-            "maximum": 100
-            "default": 20
-      "responses":
-        "200":
-          "description": "Página de resultados"
-          "content":
-            "application/json":
-              "schema":
+        '401':
+          "$ref": "#/components/responses/Erro401"
+        '403':
+          "$ref": "#/components/responses/Erro403"
+      description: " Apenas OPERADOR."
+      parameters:
+      - name: X-CSRF-TOKEN
+        in: header
+        required: true
+        schema:
+          type: string
+        description: Token retornado por /api/auth/csrf, associado ao cookie de sessão.
+          Obter novo token após login e logout.
+    get:
+      operationId: listarVeiculos
+      summary: Listar veiculos
+      description: 'Paginação inicia em zero. Fretes: criadoEm DESC e id DESC; veículos:
+        placa e id; motoristas: nome e id. Filtros são combinados com AND. Página
+        além do total retorna content vazio. Apenas OPERADOR.'
+      parameters:
+      - name: page
+        in: query
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+      - name: size
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      responses:
+        '200':
+          description: Página de resultados
+          content:
+            application/json:
+              schema:
                 "$ref": "#/components/schemas/PaginaVeiculo"
-        "400":
+        '400':
           "$ref": "#/components/responses/Erro400"
+        '401':
+          "$ref": "#/components/responses/Erro401"
+        '403':
+          "$ref": "#/components/responses/Erro403"
   "/api/veiculos/{id}":
-    "get":
-      "operationId": "consultarVeiculo"
-      "summary": "Consultar veiculo"
-      "parameters":
-        -
-          "name": "id"
-          "in": "path"
-          "required": true
-          "schema":
-            "type": "string"
-            "format": "uuid"
-      "responses":
-        "200":
-          "description": "Recurso encontrado"
-          "content":
-            "application/json":
-              "schema":
+    get:
+      operationId: consultarVeiculo
+      summary: Consultar veiculo
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Recurso encontrado
+          content:
+            application/json:
+              schema:
                 "$ref": "#/components/schemas/Veiculo"
-        "400":
+        '400':
           "$ref": "#/components/responses/Erro400"
-        "404":
+        '404':
           "$ref": "#/components/responses/Erro404"
+        '401':
+          "$ref": "#/components/responses/Erro401"
+        '403':
+          "$ref": "#/components/responses/Erro403"
+      description: " Apenas OPERADOR."
   "/api/motoristas":
-    "post":
-      "operationId": "criarMotorista"
-      "summary": "Cadastrar motorista"
-      "requestBody":
-        "required": true
-        "content":
-          "application/json":
-            "schema":
+    post:
+      operationId: criarMotorista
+      summary: Cadastrar motorista
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
               "$ref": "#/components/schemas/CriarMotorista"
-      "responses":
-        "201":
-          "description": "Criado"
-          "content":
-            "application/json":
-              "schema":
+      responses:
+        '201':
+          description: Criado
+          content:
+            application/json:
+              schema:
                 "$ref": "#/components/schemas/Motorista"
-          "headers":
-            "Location":
-              "description": "URL relativa do recurso criado"
-              "schema":
-                "type": "string"
-                "format": "uri-reference"
-        "400":
+          headers:
+            Location:
+              description: URL relativa do recurso criado
+              schema:
+                type: string
+                format: uri-reference
+        '400':
           "$ref": "#/components/responses/Erro400"
-        "409":
+        '409':
           "$ref": "#/components/responses/Erro409"
-    "get":
-      "operationId": "listarMotoristas"
-      "summary": "Listar motoristas"
-      "description": "Paginação inicia em zero. Fretes: criadoEm DESC e id DESC; veículos: placa e id; motoristas: nome e id. Filtros são combinados com AND. Página além do total retorna content vazio."
-      "parameters":
-        -
-          "name": "page"
-          "in": "query"
-          "schema":
-            "type": "integer"
-            "minimum": 0
-            "default": 0
-        -
-          "name": "size"
-          "in": "query"
-          "schema":
-            "type": "integer"
-            "minimum": 1
-            "maximum": 100
-            "default": 20
-      "responses":
-        "200":
-          "description": "Página de resultados"
-          "content":
-            "application/json":
-              "schema":
+        '401':
+          "$ref": "#/components/responses/Erro401"
+        '403':
+          "$ref": "#/components/responses/Erro403"
+      description: " Apenas OPERADOR."
+      parameters:
+      - name: X-CSRF-TOKEN
+        in: header
+        required: true
+        schema:
+          type: string
+        description: Token retornado por /api/auth/csrf, associado ao cookie de sessão.
+          Obter novo token após login e logout.
+    get:
+      operationId: listarMotoristas
+      summary: Listar motoristas
+      description: 'Paginação inicia em zero. Fretes: criadoEm DESC e id DESC; veículos:
+        placa e id; motoristas: nome e id. Filtros são combinados com AND. Página
+        além do total retorna content vazio. Apenas OPERADOR.'
+      parameters:
+      - name: page
+        in: query
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+      - name: size
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      responses:
+        '200':
+          description: Página de resultados
+          content:
+            application/json:
+              schema:
                 "$ref": "#/components/schemas/PaginaMotorista"
-        "400":
+        '400':
           "$ref": "#/components/responses/Erro400"
+        '401':
+          "$ref": "#/components/responses/Erro401"
+        '403':
+          "$ref": "#/components/responses/Erro403"
   "/api/motoristas/{id}":
-    "get":
-      "operationId": "consultarMotorista"
-      "summary": "Consultar motorista"
-      "parameters":
-        -
-          "name": "id"
-          "in": "path"
-          "required": true
-          "schema":
-            "type": "string"
-            "format": "uuid"
-      "responses":
-        "200":
-          "description": "Recurso encontrado"
-          "content":
-            "application/json":
-              "schema":
+    get:
+      operationId: consultarMotorista
+      summary: Consultar motorista
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Recurso encontrado
+          content:
+            application/json:
+              schema:
                 "$ref": "#/components/schemas/Motorista"
-        "400":
+        '400':
           "$ref": "#/components/responses/Erro400"
-        "404":
+        '404':
           "$ref": "#/components/responses/Erro404"
+        '401':
+          "$ref": "#/components/responses/Erro401"
+        '403':
+          "$ref": "#/components/responses/Erro403"
+      description: " Apenas OPERADOR."
   "/api/fretes":
-    "post":
-      "operationId": "criarFrete"
-      "summary": "Cadastrar frete"
-      "requestBody":
-        "required": true
-        "content":
-          "application/json":
-            "schema":
+    post:
+      operationId: criarFrete
+      summary: Cadastrar frete
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
               "$ref": "#/components/schemas/CriarFrete"
-      "responses":
-        "201":
-          "description": "Criado"
-          "content":
-            "application/json":
-              "schema":
+      responses:
+        '201':
+          description: Criado
+          content:
+            application/json:
+              schema:
                 "$ref": "#/components/schemas/Frete"
-          "headers":
-            "Location":
-              "description": "URL relativa do recurso criado"
-              "schema":
-                "type": "string"
-                "format": "uri-reference"
-        "400":
+          headers:
+            Location:
+              description: URL relativa do recurso criado
+              schema:
+                type: string
+                format: uri-reference
+        '400':
           "$ref": "#/components/responses/Erro400"
-        "409":
+        '409':
           "$ref": "#/components/responses/Erro409"
-        "404":
+        '404':
           "$ref": "#/components/responses/Erro404"
-    "get":
-      "operationId": "listarFretes"
-      "summary": "Listar fretes"
-      "description": "Paginação inicia em zero. Fretes: criadoEm DESC e id DESC; veículos: placa e id; motoristas: nome e id. Filtros são combinados com AND. Página além do total retorna content vazio."
-      "parameters":
-        -
-          "name": "page"
-          "in": "query"
-          "schema":
-            "type": "integer"
-            "minimum": 0
-            "default": 0
-        -
-          "name": "size"
-          "in": "query"
-          "schema":
-            "type": "integer"
-            "minimum": 1
-            "maximum": 100
-            "default": 20
-        -
-          "name": "status"
-          "in": "query"
-          "schema":
-            "type": "string"
-            "enum":
-              - "PLANEJADO"
-              - "EM_TRANSITO"
-              - "ENTREGUE"
-              - "CANCELADO"
-        -
-          "name": "tipoCarga"
-          "in": "query"
-          "schema":
-            "type": "string"
-            "enum":
-              - "GERAL"
-              - "REFRIGERADA"
-              - "CONGELADA"
-        -
-          "name": "veiculoId"
-          "in": "query"
-          "schema":
-            "type": "string"
-            "format": "uuid"
-        -
-          "name": "motoristaId"
-          "in": "query"
-          "schema":
-            "type": "string"
-            "format": "uuid"
-      "responses":
-        "200":
-          "description": "Página de resultados"
-          "content":
-            "application/json":
-              "schema":
+        '401':
+          "$ref": "#/components/responses/Erro401"
+        '403':
+          "$ref": "#/components/responses/Erro403"
+      description: " Apenas OPERADOR."
+      parameters:
+      - name: X-CSRF-TOKEN
+        in: header
+        required: true
+        schema:
+          type: string
+        description: Token retornado por /api/auth/csrf, associado ao cookie de sessão.
+          Obter novo token após login e logout.
+    get:
+      operationId: listarFretes
+      summary: Listar fretes
+      description: 'Paginação inicia em zero. Fretes: criadoEm DESC e id DESC; veículos:
+        placa e id; motoristas: nome e id. Filtros são combinados com AND. Página
+        além do total retorna content vazio. OPERADOR ou MOTORISTA. Motorista acessa
+        apenas seus fretes; listagem e totais são filtrados no servidor e motoristaId
+        alheio é rejeitado com 403.'
+      parameters:
+      - name: page
+        in: query
+        schema:
+          type: integer
+          minimum: 0
+          default: 0
+      - name: size
+        in: query
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 100
+          default: 20
+      - name: status
+        in: query
+        schema:
+          type: string
+          enum:
+          - PLANEJADO
+          - EM_TRANSITO
+          - ENTREGUE
+          - CANCELADO
+      - name: tipoCarga
+        in: query
+        schema:
+          type: string
+          enum:
+          - GERAL
+          - REFRIGERADA
+          - CONGELADA
+      - name: veiculoId
+        in: query
+        schema:
+          type: string
+          format: uuid
+      - name: motoristaId
+        in: query
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Página de resultados
+          content:
+            application/json:
+              schema:
                 "$ref": "#/components/schemas/PaginaFrete"
-        "400":
+        '400':
           "$ref": "#/components/responses/Erro400"
+        '401':
+          "$ref": "#/components/responses/Erro401"
+        '403':
+          "$ref": "#/components/responses/Erro403"
   "/api/fretes/{id}":
-    "get":
-      "operationId": "consultarFrete"
-      "summary": "Consultar frete"
-      "parameters":
-        -
-          "name": "id"
-          "in": "path"
-          "required": true
-          "schema":
-            "type": "string"
-            "format": "uuid"
-      "responses":
-        "200":
-          "description": "Recurso encontrado"
-          "content":
-            "application/json":
-              "schema":
+    get:
+      operationId: consultarFrete
+      summary: Consultar frete
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: Recurso encontrado
+          content:
+            application/json:
+              schema:
                 "$ref": "#/components/schemas/Frete"
-        "400":
+        '400':
           "$ref": "#/components/responses/Erro400"
-        "404":
+        '404':
           "$ref": "#/components/responses/Erro404"
+        '401':
+          "$ref": "#/components/responses/Erro401"
+        '403':
+          "$ref": "#/components/responses/Erro403"
+      description: " OPERADOR ou MOTORISTA. Motorista acessa apenas seus fretes; listagem
+        e totais são filtrados no servidor e motoristaId alheio é rejeitado com 403."
   "/api/fretes/{id}/status":
-    "patch":
-      "operationId": "alterarStatusFrete"
-      "summary": "Alterar status de um frete"
-      "description": "PLANEJADO → EM_TRANSITO ou CANCELADO; EM_TRANSITO → ENTREGUE. Repetir o estado atual retorna 409. Apenas um frete EM_TRANSITO por veículo, inclusive com concorrência."
-      "parameters":
-        -
-          "name": "id"
-          "in": "path"
-          "required": true
-          "schema":
-            "type": "string"
-            "format": "uuid"
-      "requestBody":
-        "required": true
-        "content":
-          "application/json":
-            "schema":
+    patch:
+      operationId: alterarStatusFrete
+      summary: Alterar status de um frete
+      description: PLANEJADO → EM_TRANSITO ou CANCELADO; EM_TRANSITO → ENTREGUE. Repetir
+        o estado atual retorna 409. Apenas um frete EM_TRANSITO por veículo, inclusive
+        com concorrência. Apenas OPERADOR.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: X-CSRF-TOKEN
+        in: header
+        required: true
+        schema:
+          type: string
+        description: Token retornado por /api/auth/csrf, associado ao cookie de sessão.
+          Obter novo token após login e logout.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
               "$ref": "#/components/schemas/AlterarStatus"
-      "responses":
-        "200":
-          "description": "Status atualizado"
-          "content":
-            "application/json":
-              "schema":
+      responses:
+        '200':
+          description: Status atualizado
+          content:
+            application/json:
+              schema:
                 "$ref": "#/components/schemas/Frete"
-        "400":
+        '400':
           "$ref": "#/components/responses/Erro400"
-        "404":
+        '404':
           "$ref": "#/components/responses/Erro404"
-        "409":
+        '409':
           "$ref": "#/components/responses/Erro409"
-"components":
-  "schemas":
-    "Health":
-      "type": "object"
-      "required":
-        - "status"
-      "properties":
-        "status":
-          "type": "string"
-          "enum":
-            - "UP"
-            - "DOWN"
-            - "OUT_OF_SERVICE"
-            - "UNKNOWN"
-        "groups":
-          "type": "array"
-          "items":
-            "type": "string"
-    "CriarVeiculo":
-      "type": "object"
-      "required":
-        - "placa"
-        - "modelo"
-      "properties":
-        "placa":
-          "type": "string"
-          "pattern": "^[A-Z]{3}[0-9][A-Z0-9][0-9]{2}$"
-          "description": "Placa brasileira sem hífen. Espaços externos são removidos e letras convertidas para maiúsculas."
-        "modelo":
-          "type": "string"
-          "minLength": 1
-          "maxLength": 100
-    "Veiculo":
-      "type": "object"
-      "required":
-        - "id"
-        - "placa"
-        - "modelo"
-      "properties":
-        "id":
-          "type": "string"
-          "format": "uuid"
-        "placa":
-          "type": "string"
-          "pattern": "^[A-Z]{3}[0-9][A-Z0-9][0-9]{2}$"
-          "description": "Placa brasileira sem hífen. Espaços externos são removidos e letras convertidas para maiúsculas."
-        "modelo":
-          "type": "string"
-          "minLength": 1
-          "maxLength": 100
-    "CriarMotorista":
-      "type": "object"
-      "required":
-        - "nome"
-      "properties":
-        "nome":
-          "type": "string"
-          "minLength": 1
-          "maxLength": 120
-    "Motorista":
-      "type": "object"
-      "required":
-        - "id"
-        - "nome"
-      "properties":
-        "id":
-          "type": "string"
-          "format": "uuid"
-        "nome":
-          "type": "string"
-          "minLength": 1
-          "maxLength": 120
-    "CriarFrete":
-      "type": "object"
-      "required":
-        - "veiculoId"
-        - "motoristaId"
-        - "origem"
-        - "destino"
-        - "tipoCarga"
-        - "prazo"
-        - "custoContratado"
-      "properties":
-        "veiculoId":
-          "type": "string"
-          "format": "uuid"
-        "motoristaId":
-          "type": "string"
-          "format": "uuid"
-        "origem":
-          "type": "string"
-          "minLength": 1
-          "maxLength": 200
-        "destino":
-          "type": "string"
-          "minLength": 1
-          "maxLength": 200
-        "tipoCarga":
-          "type": "string"
-          "enum":
-            - "GERAL"
-            - "REFRIGERADA"
-            - "CONGELADA"
-        "prazo":
-          "type": "string"
-          "format": "date-time"
-          "description": "Data com offset; resposta normalizada para UTC. Prazos passados são permitidos para cadastro histórico."
-        "custoContratado":
-          "type": "number"
-          "minimum": 0
-          "maximum": 999999999999.99
-          "multipleOf": 0.01
-          "description": "Valor em BRL, até 12 dígitos inteiros e 2 decimais."
-    "Frete":
-      "type": "object"
-      "required":
-        - "id"
-        - "veiculoId"
-        - "motoristaId"
-        - "origem"
-        - "destino"
-        - "tipoCarga"
-        - "prazo"
-        - "custoContratado"
-        - "status"
-        - "criadoEm"
-      "properties":
-        "id":
-          "type": "string"
-          "format": "uuid"
-        "veiculoId":
-          "type": "string"
-          "format": "uuid"
-        "motoristaId":
-          "type": "string"
-          "format": "uuid"
-        "origem":
-          "type": "string"
-          "minLength": 1
-          "maxLength": 200
-        "destino":
-          "type": "string"
-          "minLength": 1
-          "maxLength": 200
-        "tipoCarga":
-          "type": "string"
-          "enum":
-            - "GERAL"
-            - "REFRIGERADA"
-            - "CONGELADA"
-        "prazo":
-          "type": "string"
-          "format": "date-time"
-          "description": "Data com offset; resposta normalizada para UTC. Prazos passados são permitidos para cadastro histórico."
-        "custoContratado":
-          "type": "number"
-          "minimum": 0
-          "maximum": 999999999999.99
-          "multipleOf": 0.01
-          "description": "Valor em BRL, até 12 dígitos inteiros e 2 decimais."
-        "status":
-          "type": "string"
-          "enum":
-            - "PLANEJADO"
-            - "EM_TRANSITO"
-            - "ENTREGUE"
-            - "CANCELADO"
-        "criadoEm":
-          "type": "string"
-          "format": "date-time"
-    "AlterarStatus":
-      "type": "object"
-      "required":
-        - "status"
-      "properties":
-        "status":
-          "type": "string"
-          "enum":
-            - "PLANEJADO"
-            - "EM_TRANSITO"
-            - "ENTREGUE"
-            - "CANCELADO"
-    "Problem":
-      "type": "object"
-      "required":
-        - "type"
-        - "title"
-        - "status"
-        - "detail"
-      "properties":
-        "type":
-          "type": "string"
-          "format": "uri"
-        "title":
-          "type": "string"
-        "status":
-          "type": "integer"
-        "detail":
-          "type": "string"
-        "instance":
-          "type": "string"
-          "format": "uri-reference"
-        "errors":
-          "type": "array"
-          "items":
-            "type": "object"
-            "required":
-              - "field"
-              - "message"
-            "properties":
-              "field":
-                "type": "string"
-              "message":
-                "type": "string"
-    "PaginaVeiculo":
-      "type": "object"
-      "required":
-        - "content"
-        - "page"
-        - "size"
-        - "totalElements"
-        - "totalPages"
-      "properties":
-        "content":
-          "type": "array"
-          "items":
+        '401':
+          "$ref": "#/components/responses/Erro401"
+        '403':
+          "$ref": "#/components/responses/Erro403"
+  "/api/auth/csrf":
+    get:
+      operationId: obterCsrf
+      summary: Obter token CSRF e cookie de sessão
+      security: []
+      responses:
+        '200':
+          description: Token associado à sessão, inclusive anônima. Preservar Set-Cookie.
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/CsrfToken"
+          headers:
+            Set-Cookie:
+              schema:
+                type: string
+              description: JSESSIONID HttpOnly; SameSite=Lax. Secure configurável
+                para HTTPS.
+  "/api/auth/login":
+    post:
+      operationId: login
+      summary: Autenticar e rotacionar o ID de sessão
+      description: Enviar o cookie de sessão anônima e o token de GET /api/auth/csrf.
+        Corpo application/x-www-form-urlencoded, não JSON. Após sucesso buscar um
+        novo token CSRF. Sem redirecionamento.
+      security: []
+      parameters:
+      - name: X-CSRF-TOKEN
+        in: header
+        required: true
+        schema:
+          type: string
+        description: Token retornado por /api/auth/csrf, associado ao cookie de sessão.
+          Obter novo token após login e logout.
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required:
+              - username
+              - password
+              properties:
+                username:
+                  type: string
+                password:
+                  type: string
+                  format: password
+      responses:
+        '204':
+          description: Autenticado. Preservar o novo cookie de sessão.
+        '401':
+          "$ref": "#/components/responses/Erro401"
+        '403':
+          "$ref": "#/components/responses/Erro403"
+  "/api/auth/me":
+    get:
+      operationId: consultarSessao
+      summary: Identidade e perfil do usuário autenticado
+      responses:
+        '200':
+          description: Identidade sem senha ou hash
+          content:
+            application/json:
+              schema:
+                "$ref": "#/components/schemas/Sessao"
+        '401':
+          "$ref": "#/components/responses/Erro401"
+  "/api/auth/logout":
+    post:
+      operationId: logout
+      summary: Invalidar sessão e remover cookie
+      parameters:
+      - name: X-CSRF-TOKEN
+        in: header
+        required: true
+        schema:
+          type: string
+        description: Token retornado por /api/auth/csrf, associado ao cookie de sessão.
+          Obter novo token após login e logout.
+      responses:
+        '204':
+          description: Sessão invalidada; cookie JSESSIONID removido.
+        '401':
+          "$ref": "#/components/responses/Erro401"
+        '403':
+          "$ref": "#/components/responses/Erro403"
+components:
+  schemas:
+    Health:
+      type: object
+      required:
+      - status
+      properties:
+        status:
+          type: string
+          enum:
+          - UP
+          - DOWN
+          - OUT_OF_SERVICE
+          - UNKNOWN
+        groups:
+          type: array
+          items:
+            type: string
+    CriarVeiculo:
+      type: object
+      required:
+      - placa
+      - modelo
+      properties:
+        placa:
+          type: string
+          pattern: "^[A-Z]{3}[0-9][A-Z0-9][0-9]{2}$"
+          description: Placa brasileira sem hífen. Espaços externos são removidos
+            e letras convertidas para maiúsculas.
+        modelo:
+          type: string
+          minLength: 1
+          maxLength: 100
+    Veiculo:
+      type: object
+      required:
+      - id
+      - placa
+      - modelo
+      properties:
+        id:
+          type: string
+          format: uuid
+        placa:
+          type: string
+          pattern: "^[A-Z]{3}[0-9][A-Z0-9][0-9]{2}$"
+          description: Placa brasileira sem hífen. Espaços externos são removidos
+            e letras convertidas para maiúsculas.
+        modelo:
+          type: string
+          minLength: 1
+          maxLength: 100
+    CriarMotorista:
+      type: object
+      required:
+      - nome
+      properties:
+        nome:
+          type: string
+          minLength: 1
+          maxLength: 120
+    Motorista:
+      type: object
+      required:
+      - id
+      - nome
+      properties:
+        id:
+          type: string
+          format: uuid
+        nome:
+          type: string
+          minLength: 1
+          maxLength: 120
+    CriarFrete:
+      type: object
+      required:
+      - veiculoId
+      - motoristaId
+      - origem
+      - destino
+      - tipoCarga
+      - prazo
+      - custoContratado
+      properties:
+        veiculoId:
+          type: string
+          format: uuid
+        motoristaId:
+          type: string
+          format: uuid
+        origem:
+          type: string
+          minLength: 1
+          maxLength: 200
+        destino:
+          type: string
+          minLength: 1
+          maxLength: 200
+        tipoCarga:
+          type: string
+          enum:
+          - GERAL
+          - REFRIGERADA
+          - CONGELADA
+        prazo:
+          type: string
+          format: date-time
+          description: Data com offset; resposta normalizada para UTC. Prazos passados
+            são permitidos para cadastro histórico.
+        custoContratado:
+          type: number
+          minimum: 0
+          maximum: 999999999999.99
+          multipleOf: 0.01
+          description: Valor em BRL, até 12 dígitos inteiros e 2 decimais.
+    Frete:
+      type: object
+      required:
+      - id
+      - veiculoId
+      - motoristaId
+      - origem
+      - destino
+      - tipoCarga
+      - prazo
+      - custoContratado
+      - status
+      - criadoEm
+      properties:
+        id:
+          type: string
+          format: uuid
+        veiculoId:
+          type: string
+          format: uuid
+        motoristaId:
+          type: string
+          format: uuid
+        origem:
+          type: string
+          minLength: 1
+          maxLength: 200
+        destino:
+          type: string
+          minLength: 1
+          maxLength: 200
+        tipoCarga:
+          type: string
+          enum:
+          - GERAL
+          - REFRIGERADA
+          - CONGELADA
+        prazo:
+          type: string
+          format: date-time
+          description: Data com offset; resposta normalizada para UTC. Prazos passados
+            são permitidos para cadastro histórico.
+        custoContratado:
+          type: number
+          minimum: 0
+          maximum: 999999999999.99
+          multipleOf: 0.01
+          description: Valor em BRL, até 12 dígitos inteiros e 2 decimais.
+        status:
+          type: string
+          enum:
+          - PLANEJADO
+          - EM_TRANSITO
+          - ENTREGUE
+          - CANCELADO
+        criadoEm:
+          type: string
+          format: date-time
+    AlterarStatus:
+      type: object
+      required:
+      - status
+      properties:
+        status:
+          type: string
+          enum:
+          - PLANEJADO
+          - EM_TRANSITO
+          - ENTREGUE
+          - CANCELADO
+    Problem:
+      type: object
+      required:
+      - type
+      - title
+      - status
+      - detail
+      properties:
+        type:
+          type: string
+          format: uri
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+          format: uri-reference
+        errors:
+          type: array
+          items:
+            type: object
+            required:
+            - field
+            - message
+            properties:
+              field:
+                type: string
+              message:
+                type: string
+    PaginaVeiculo:
+      type: object
+      required:
+      - content
+      - page
+      - size
+      - totalElements
+      - totalPages
+      properties:
+        content:
+          type: array
+          items:
             "$ref": "#/components/schemas/Veiculo"
-        "page":
-          "type": "integer"
-          "minimum": 0
-        "size":
-          "type": "integer"
-          "minimum": 1
-          "maximum": 100
-        "totalElements":
-          "type": "integer"
-          "format": "int64"
-          "minimum": 0
-        "totalPages":
-          "type": "integer"
-          "format": "int64"
-          "minimum": 0
-    "PaginaMotorista":
-      "type": "object"
-      "required":
-        - "content"
-        - "page"
-        - "size"
-        - "totalElements"
-        - "totalPages"
-      "properties":
-        "content":
-          "type": "array"
-          "items":
+        page:
+          type: integer
+          minimum: 0
+        size:
+          type: integer
+          minimum: 1
+          maximum: 100
+        totalElements:
+          type: integer
+          format: int64
+          minimum: 0
+        totalPages:
+          type: integer
+          format: int64
+          minimum: 0
+    PaginaMotorista:
+      type: object
+      required:
+      - content
+      - page
+      - size
+      - totalElements
+      - totalPages
+      properties:
+        content:
+          type: array
+          items:
             "$ref": "#/components/schemas/Motorista"
-        "page":
-          "type": "integer"
-          "minimum": 0
-        "size":
-          "type": "integer"
-          "minimum": 1
-          "maximum": 100
-        "totalElements":
-          "type": "integer"
-          "format": "int64"
-          "minimum": 0
-        "totalPages":
-          "type": "integer"
-          "format": "int64"
-          "minimum": 0
-    "PaginaFrete":
-      "type": "object"
-      "required":
-        - "content"
-        - "page"
-        - "size"
-        - "totalElements"
-        - "totalPages"
-      "properties":
-        "content":
-          "type": "array"
-          "items":
+        page:
+          type: integer
+          minimum: 0
+        size:
+          type: integer
+          minimum: 1
+          maximum: 100
+        totalElements:
+          type: integer
+          format: int64
+          minimum: 0
+        totalPages:
+          type: integer
+          format: int64
+          minimum: 0
+    PaginaFrete:
+      type: object
+      required:
+      - content
+      - page
+      - size
+      - totalElements
+      - totalPages
+      properties:
+        content:
+          type: array
+          items:
             "$ref": "#/components/schemas/Frete"
-        "page":
-          "type": "integer"
-          "minimum": 0
-        "size":
-          "type": "integer"
-          "minimum": 1
-          "maximum": 100
-        "totalElements":
-          "type": "integer"
-          "format": "int64"
-          "minimum": 0
-        "totalPages":
-          "type": "integer"
-          "format": "int64"
-          "minimum": 0
-  "responses":
-    "Erro400":
-      "description": "Corpo ou parâmetro inválido"
-      "content":
-        "application/problem+json":
-          "schema":
+        page:
+          type: integer
+          minimum: 0
+        size:
+          type: integer
+          minimum: 1
+          maximum: 100
+        totalElements:
+          type: integer
+          format: int64
+          minimum: 0
+        totalPages:
+          type: integer
+          format: int64
+          minimum: 0
+    CsrfToken:
+      type: object
+      required:
+      - headerName
+      - token
+      properties:
+        headerName:
+          type: string
+          const: X-CSRF-TOKEN
+        token:
+          type: string
+    Sessao:
+      type: object
+      required:
+      - username
+      - perfil
+      - motoristaId
+      properties:
+        username:
+          type: string
+        perfil:
+          type: string
+          enum:
+          - OPERADOR
+          - MOTORISTA
+          - DIRETOR
+        motoristaId:
+          type:
+          - string
+          - 'null'
+          format: uuid
+  responses:
+    Erro400:
+      description: Corpo ou parâmetro inválido
+      content:
+        application/problem+json:
+          schema:
             "$ref": "#/components/schemas/Problem"
-    "Erro404":
-      "description": "Recurso ou referência não encontrado"
-      "content":
-        "application/problem+json":
-          "schema":
+    Erro404:
+      description: Recurso ou referência não encontrado
+      content:
+        application/problem+json:
+          schema:
             "$ref": "#/components/schemas/Problem"
-    "Erro409":
-      "description": "Transição inválida, placa duplicada ou veículo em uso"
-      "content":
-        "application/problem+json":
-          "schema":
+    Erro409:
+      description: Transição inválida, placa duplicada ou veículo em uso
+      content:
+        application/problem+json:
+          schema:
             "$ref": "#/components/schemas/Problem"
+    Erro401:
+      description: Autenticação necessária ou credenciais inválidas; sessão expirada
+        também retorna 401.
+      content:
+        application/problem+json:
+          schema:
+            "$ref": "#/components/schemas/Problem"
+    Erro403:
+      description: Perfil sem permissão, frete de outro motorista, filtro de motorista
+        alheio ou CSRF inválido para usuário autenticado.
+      content:
+        application/problem+json:
+          schema:
+            "$ref": "#/components/schemas/Problem"
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: JSESSIONID
+      description: Sessão HttpOnly. Obtenha cookie/token em GET /api/auth/csrf e autentique
+        com POST /api/auth/login.
+security:
+- sessionCookie: []

@@ -21,14 +21,16 @@ import static org.assertj.core.api.Assertions.*;
 class FretesApiTests {
     @LocalServerPort int port;
     @Autowired JdbcTemplate jdbc;
-    private HttpClient client;
+    private SessionClient client;
     private String veiculo;
     private String motorista;
 
     @BeforeEach
     void setup() throws Exception {
-        jdbc.execute("TRUNCATE logitrack.frete, logitrack.veiculo, logitrack.motorista");
-        client = HttpClient.newHttpClient();
+        SecurityFixtures.clear(jdbc);
+        SecurityFixtures.user(jdbc, "operador", "OPERADOR", null);
+        client = new SessionClient(port);
+        assertThat(client.login("operador", SecurityFixtures.PASSWORD).statusCode()).isEqualTo(204);
         var v = call("POST", "/api/veiculos", """
                 {"placa":" abc1d23 ","modelo":" Caminhão "}
                 """);
@@ -139,10 +141,7 @@ class FretesApiTests {
         return call("PATCH", "/api/fretes/" + id + "/status", "{\"status\":\"" + status + "\"}");
     }
     private HttpResponse<String> call(String method, String path, String body) throws Exception {
-        return client.send(HttpRequest.newBuilder(URI.create("http://localhost:" + port + path))
-                .timeout(Duration.ofSeconds(10)).header("Content-Type", "application/json")
-                .method(method, body == null ? HttpRequest.BodyPublishers.noBody() : HttpRequest.BodyPublishers.ofString(body))
-                .build(), HttpResponse.BodyHandlers.ofString());
+        return client.call(method, path, body);
     }
     private String field(HttpResponse<String> r, String field) { return JsonPath.parse(r.body()).read("$." + field, String.class); }
     private void assertProblem(HttpResponse<String> r, int status) {
