@@ -4,7 +4,7 @@
 
 O LogiTrack conecta o planejamento de fretes ao acompanhamento da entrega: o operador identifica atrasos, consulta a posição da frota e trata incidentes em um único painel Angular. Uma integração SOAP representa a transportadora legada, aproximando o projeto dos desafios de evolução e integração de sistemas corporativos.
 
-> Status: T02 concluída — API de veículos, motoristas e fretes com regras de status, filtros, paginação e proteção contra uso simultâneo de veículos. Angular mantém a tela inicial da T01. Autenticação, SOAP e rastreamento continuam planejados.
+> Status: T03 concluída — autenticação por sessão, Spring Security, CSRF e permissões por perfil e proprietário. Fretes e cadastros protegidos; Angular mantém a tela inicial. SOAP e rastreamento continuam planejados.
 
 ## Por que este projeto
 
@@ -36,7 +36,7 @@ O portfólio demonstra competências técnicas; não substitui experiência comp
 
 A primeira entrega será um **monólito modular**, para concluir rapidamente o fluxo de negócio e manter limites claros entre fretes, telemetria, incidentes e integrações. A extração em microsserviços fica como evolução após o MVP.
 
-Fundação implementada: Java 21, Spring Boot 4.1.1 com MVC, Actuator e JDBC, PostgreSQL 17.6, Flyway e Maven Wrapper 3.10.0; Angular 22.2.3 com TypeScript 6.0.2, Signals e RxJS; Docker Compose para execução local. Spring Security, Material e Leaflet serão adicionados nas respectivas tarefas.
+Fundação implementada: Java 21, Spring Boot 4.1.1 com MVC, Actuator e JDBC, PostgreSQL 17.6, Flyway e Maven Wrapper 3.10.0; Angular 22.2.3 com TypeScript 6.0.2, Signals e RxJS; Docker Compose para execução local. Spring Security protege a API; Material e Leaflet serão adicionados nas respectivas tarefas.
 
 O diagrama abaixo representa o escopo alvo do MVP. A decisão inicial está registrada no [ADR 0001](docs/adr/0001-monolito-modular.md).
 
@@ -65,7 +65,10 @@ O [plano de desenvolvimento](docs/PLANO.md) define a ordem, as entregas e os cri
 - [x] T00 — Escopo, alinhamento à vaga e documentação.
 - [x] T01 — Fundação e ambiente local.
 - [x] T02 — Domínio de fretes e API REST.
-- [ ] T03–T07 — MVP: segurança, SOAP, Angular, acompanhamento e demonstração.
+- [x] T03 — Autenticação e permissões por perfil e recurso.
+- [ ] T04–T07 — MVP: SOAP, Angular, acompanhamento e demonstração.
+
+O [guia da T03](docs/T03-SEGURANCA.md) descreve contas demo, login, CSRF e permissões. Para a demonstração, inicie com `./mvnw spring-boot:run -Dspring-boot.run.profiles=demo`. Sem autenticação, endpoints operacionais retornam 401.
 
 A [documentação da T02](docs/T02-API.md) inclui endpoints, regras e um roteiro com `curl` para cadastrar veículo, motorista e frete e iniciar uma viagem. O [contrato OpenAPI](docs/openapi.yaml) descreve as entradas, a paginação e os erros.
 - [ ] T08–T10 — Evolução: streaming, mensageria, cache e extração de serviços.
@@ -119,7 +122,7 @@ Para encerrar, use `Ctrl+C` nos terminais e `docker compose stop` para o banco. 
 ./mvnw verify
 ```
 
-Requer Docker ativo. A suíte da T02 passou com 25 testes: 16 cenários de transição de status, 7 testes de API e 2 de migrações e saúde. Os testes de integração iniciam PostgreSQL isolado via Testcontainers e verificam também disputas concorrentes pelo veículo e pelo mesmo frete. O banco local do Compose não é usado pelos testes.
+Requer Docker ativo. A suíte inclui transições de status, regressão da API autenticada, migrações, saúde e segurança. Os testes de integração iniciam PostgreSQL isolado via Testcontainers e verificam também disputas concorrentes pelo veículo e pelo mesmo frete. O banco local do Compose não é usado pelos testes.
 
 No frontend, `npm run build` compila a aplicação e `npm run format:check` verifica a formatação. O [registro da T01](docs/T01-VALIDACAO.md) descreve os resultados observados e as limitações.
 

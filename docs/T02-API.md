@@ -7,8 +7,10 @@ Inicie o banco com `docker compose up -d --wait` e a API com
 encerre-a antes: a T02 precisa reiniciar para aplicar a migração V2 e carregar
 os novos endpoints. O frontend não foi alterado nesta tarefa.
 
-O [OpenAPI](openapi.yaml) documenta os campos e as respostas. A API permanece
-local e sem autenticação até a T03.
+O [OpenAPI](openapi.yaml) documenta os campos e as respostas. A partir da T03, a API exige autenticação: obtenha a sessão e o token CSRF
+conforme o [guia de segurança](T03-SEGURANCA.md) antes de executar os exemplos
+abaixo. Adicione `-b "$LOGITRACK_COOKIES"` às chamadas e
+`-H "X-CSRF-TOKEN: $LOGITRACK_CSRF"` às escritas.
 
 | Método | Caminho | Resultado |
 | --- | --- | --- |
