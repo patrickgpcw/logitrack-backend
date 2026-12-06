@@ -4,7 +4,7 @@
 
 Entregar primeiro uma demonstração pequena alinhada à vaga Java + Angular Sênior. Cada identificador abaixo corresponde a uma tarefa independente, executada e validada antes da próxima. A implementação da T01 foi autorizada após a entrega do planejamento.
 
-Convenção proposta: branch `feat/t01-fundacao` e equivalentes; commits focados; PR com problema, mudança e validação. Não marcar tarefas como concluídas sem conferir os critérios de aceite. T00 e T01 estão concluídas; T02 é a próxima tarefa. Git, remoto e PRs ainda não foram configurados nestes diretórios.
+Convenção proposta: branches por tarefa, commits focados e PR com problema, mudança e validação. Não marcar tarefas como concluídas sem conferir os critérios de aceite. T00, T01 e T02 estão concluídas; T03 é a próxima tarefa. Git e remotos estão configurados. A implementação da T02 está na branch `feat/t02-fretes`.
 
 ## Regras iniciais a implementar
 
@@ -33,6 +33,8 @@ Depende de T00. Criar projetos Spring Boot e Angular; fixar versões compatívei
 Aceite: ambos os projetos compilam; banco e API iniciam seguindo instruções verificadas; Angular abre; configuração não contém credenciais reais. README recebe comandos de execução reais.
 
 ### T02 — Domínio de fretes e API REST
+
+Status: concluída em 22/10/2026. Endpoints, regras, exemplos e validação em [T02-API.md](T02-API.md).
 
 Depende de T01. Implementar veículo, motorista, frete, transições e restrição de veículo em uso; persistência com migrações, DTOs, validação, paginação, filtros e erros consistentes. Documentar endpoints no OpenAPI.
 
